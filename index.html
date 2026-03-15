@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Suite — Internal Business Case</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4EF;--bg2:#EDEBE4;--panel:#FFFFFF;
+  --border:#E0DBD0;--border2:#CCC4B0;
+  --text:#191612;--text2:#6A6055;--text3:#ADA395;
+  --amber:#C97A08;--amber-lt:#FEF3E2;--amber-bd:#F0C060;
+  --green:#1B7845;--green-lt:#E8F5EE;--green-bd:#82C9A2;
+  --red:#B83025;--red-lt:#FDECEA;--red-bd:#E0968E;
+  --blue:#1558A0;--blue-lt:#E8F0FA;--blue-bd:#7AAADE;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");}
+.page{position:relative;z-index:1;}
+.wrap{max-width:940px;margin:0 auto;padding:0 28px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;
+  background:rgba(246,244,239,.93);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);}
+.nav-in{max-width:940px;margin:0 auto;padding:0 28px;height:100%;display:flex;align-items:center;gap:12px;}
+.logo{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;}
+.logo-ico{width:24px;height:24px;background:var(--amber);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nav-tag{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);background:var(--bg2);border:1px solid var(--border);padding:3px 10px;border-radius:5px;}
+
+/* HERO */
+.hero{padding:100px 0 56px;}
+.doc-meta{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.doc-meta-div{width:1px;height:11px;background:var(--border2);}
+.hero-h{font-family:'DM Serif Display',serif;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.5px;margin-bottom:14px;animation:fu .65s ease both;}
+.hero-h em{font-style:italic;color:var(--amber);}
+.hero-p{font-size:15px;color:var(--text2);max-width:620px;line-height:1.8;font-weight:400;animation:fu .65s .1s ease both;}
+@keyframes fu{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.hr{height:1px;background:var(--border);margin:0 0 68px;}
+
+/* SECTION */
+.section{padding:0 0 68px;}
+.sec-meta{font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.sec-h{font-family:'DM Serif Display',serif;font-size:clamp(24px,3.2vw,36px);line-height:1.1;letter-spacing:-.3px;margin-bottom:8px;}
+.sec-h em{font-style:italic;color:var(--amber);}
+.sec-p{font-size:13px;color:var(--text2);max-width:620px;line-height:1.75;font-weight:400;}
+.sec-hd{margin-bottom:28px;}
+
+/* CALCULATOR CARD */
+.calc-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden;}
+.calc-intro{padding:22px 26px;background:var(--bg2);border-bottom:1px solid var(--border);}
+.calc-intro-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.calc-intro-sub{font-size:12px;color:var(--text2);}
+.calc-body{padding:24px 26px;}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;}
+.calc-group{display:flex;flex-direction:column;gap:4px;}
+.calc-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.3px;}
+.calc-hint{font-size:10px;color:var(--text3);margin-top:1px;}
+.calc-input-wrap{position:relative;}
+.calc-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--text2);}
+.calc-suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:500;color:var(--text3);}
+input[type=number]{width:100%;height:40px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);
+  padding:0 36px 0 32px;outline:none;transition:border-color .2s;}
+input[type=number]:focus{border-color:var(--amber);background:#fff;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.calc-result{background:var(--green-lt);border:1px solid var(--green-bd);border-radius:12px;padding:18px 22px;margin-top:18px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.calc-result.amber{background:var(--amber-lt);border-color:var(--amber-bd);}
+.calc-result-label{font-size:12px;font-weight:600;color:var(--text2);}
+.calc-result-val{font-family:'DM Serif Display',serif;font-size:28px;color:var(--green);letter-spacing:-.3px;text-align:right;}
+.calc-result.amber .calc-result-val{color:var(--amber);}
+.calc-result-sub{font-size:10px;color:var(--text3);text-align:right;margin-top:2px;}
+.calc-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.calc-bk-item{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;}
+.calc-bk-val{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text);line-height:1;margin-bottom:2px;}
+.calc-bk-lbl{font-size:10px;color:var(--text2);font-weight:500;}
+
+/* COMPARISON TABLE */
+.cmp-table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.cmp-table th{background:var(--bg2);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);}
+.cmp-table th.r{text-align:right;}
+.cmp-table td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text);}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr.total-row td{background:var(--bg2);border-top:2px solid var(--border2);}
+.td-name{font-weight:700;}
+.td-desc{font-size:11px;color:var(--text2);font-weight:400;margin-top:2px;line-height:1.5;}
+.td-val{font-family:'DM Serif Display',serif;font-size:18px;text-align:right;}
+.td-val.red{color:var(--red);}
+.td-val.green{color:var(--green);}
+.td-val.green-live{color:var(--green);}
+.td-tag{font-size:9px;font-weight:600;padding:2px 7px;border-radius:3px;display:inline-flex;}
+.td-tag.red{background:var(--red-lt);color:var(--red);border:1px solid var(--red-bd);}
+.td-tag.green{background:var(--green-lt);color:var(--green);border:1px solid var(--green-bd);}
+.td-tag.amber{background:var(--amber-lt);color:var(--amber);border:1px solid var(--amber-bd);}
+
+/* SEAT SCALING */
+.scale-wrap{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:26px;}
+.scale-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:18px;}
+.scale-col{border-right:1px solid var(--border);}
+.scale-col:last-child{border-right:none;}
+.scale-col-head{padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
+.scale-row{padding:11px 14px;border-bottom:1px solid var(--border);}
+.scale-row:last-child{border-bottom:none;}
+.scale-row-lbl{font-size:11px;color:var(--text2);margin-bottom:3px;}
+.scale-row-val{font-family:'DM Serif Display',serif;font-size:16px;}
+.scale-row-val.red{color:var(--red);}
+.scale-row-val.green{color:var(--green);}
+.scale-row-val.flat{color:var(--amber);}
+.scale-note{font-size:11px;color:var(--text2);margin-top:12px;line-height:1.65;padding:12px 14px;background:var(--green-lt);border:1px solid var(--green-bd);border-radius:8px;}
+
+/* DATA PROTECTION */
+.dpa-wrap{display:flex;flex-direction:column;gap:14px;}
+.dpa-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:22px;}
+.dpa-card.highlight{border-color:var(--blue-bd);background:var(--blue-lt);}
+.dpa-head{display:flex;align-items:flex-start;gap:14px;}
+.dpa-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.dpa-ico.blue{background:var(--blue-lt);}
+.dpa-ico.green{background:var(--green-lt);}
+.dpa-ico.amber{background:var(--amber-lt);}
+.dpa-ico.red{background:var(--red-lt);}
+.dpa-ico.dark{background:var(--bg2);}
+.dpa-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.dpa-body{font-size:12px;color:var(--text2);line-height:1.7;}
+.dpa-body strong{color:var(--text);font-weight:600;}
+.dpa-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.flow-diagram{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-top:14px;}
+.flow-row{display:flex;align-items:center;gap:0;flex-wrap:nowrap;overflow-x:auto;}
+.flow-node{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 14px;flex-shrink:0;text-align:center;}
+.flow-node.highlight{border-color:var(--amber-bd);background:var(--amber-lt);}
+.flow-node.blue{border-color:var(--blue-bd);background:var(--blue-lt);}
+.flow-node-title{font-size:11px;font-weight:700;color:var(--text);}
+.flow-node-sub{font-size:9px;color:var(--text2);margin-top:2px;}
+.flow-arr{font-size:18px;color:var(--text3);padding:0 8px;flex-shrink:0;}
+.flow-arr.green{color:var(--green);}
+
+/* FUTURE CALCULATOR */
+.future-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden;}
+.future-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.future-inputs{padding:26px;border-right:1px solid var(--border);}
+.future-outputs{padding:26px;background:var(--bg2);}
+.future-input-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:16px;letter-spacing:.2px;}
+.future-inputs-grid{display:flex;flex-direction:column;gap:12px;}
+.fi-row{display:flex;flex-direction:column;gap:4px;}
+.fi-label{font-size:11px;font-weight:600;color:var(--text2);}
+.fo-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:16px;}
+.fo-stat{padding:14px 16px;background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;}
+.fo-stat:last-child{margin-bottom:0;}
+.fo-stat-label{font-size:10px;font-weight:600;color:var(--text2);letter-spacing:.3px;margin-bottom:4px;}
+.fo-stat-val{font-family:'DM Serif Display',serif;font-size:24px;line-height:1;}
+.fo-stat-val.green{color:var(--green);}
+.fo-stat-val.red{color:var(--red);}
+.fo-stat-val.amber{color:var(--amber);}
+.fo-stat-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+
+/* PERFORMANCE BONUS CLOSE */
+.bonus-close{background:var(--text);border-radius:18px;padding:52px 44px;text-align:center;}
+.bonus-close-h{font-family:'DM Serif Display',serif;font-size:clamp(22px,3vw,32px);color:#fff;line-height:1.35;letter-spacing:-.3px;margin-bottom:14px;}
+.bonus-close-h em{font-style:italic;color:var(--amber-bd);}
+.bonus-close-p{font-size:14px;color:rgba(255,255,255,.55);max-width:580px;margin:0 auto 28px;line-height:1.75;}
+.bonus-close-note{display:inline-block;font-size:13px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 22px;line-height:1.6;max-width:620px;}
+.bonus-close-note strong{color:#fff;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+.rv.vis{opacity:1;transform:translateY(0);}
+
+/* footer */
+footer{border-top:1px solid var(--border);padding:20px 0;}
+.ft-in{max-width:940px;margin:0 auto;padding:0 28px;display:flex;align-items:center;}
+.ft-meta{font-size:11px;color:var(--text3);margin-left:auto;}
+
+/* pill */
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px;}
+.pill.green{background:var(--green-lt);color:var(--green);}
+.pill.amber{background:var(--amber-lt);color:var(--amber);}
+.pill.blue{background:var(--blue-lt);color:var(--blue);}
+.pill.red{background:var(--red-lt);color:var(--red);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#">
+      <div class="logo-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      Solar Suite
+    </a>
+    <div class="nav-r"><span class="nav-tag">Internal · Best Solar & Batteries</span></div>
+  </div>
+</nav>
+
+<div class="page"><div class="wrap">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="doc-meta">
+    <span>Best Solar & Batteries</span><div class="doc-meta-div"></div>
+    <span>Internal Business Case</span><div class="doc-meta-div"></div>
+    <span>March 2025</span>
+  </div>
+  <h1 class="hero-h">Solar Suite — <em>what it costs,<br>what it saves</em></h1>
+  <p class="hero-p">A breakdown of what Best Solar currently spends on operations tools and coordination time — and what changes when those functions are handled internally by Solar Suite. Enter your own numbers. See your own savings.</p>
+</section>
+
+<div class="hr"></div>
+
+<!-- SECTION 1: SOFTWARE COSTS -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 01 · Current Software Spend</div>
+    <div class="sec-h">What we're <em>paying for today</em></div>
+    <div class="sec-p">Enter what Best Solar currently pays or is about to commit to. The totals update automatically.</div>
+  </div>
+
+  <div class="calc-card">
+    <div class="calc-intro">
+      <div class="calc-intro-title">Software subscriptions — monthly cost</div>
+      <div class="calc-intro-sub">Enter the monthly invoice amount for each tool. Use 0 if not currently subscribed.</div>
+    </div>
+    <div class="calc-body">
+      <div class="calc-grid">
+        <div class="calc-group">
+          <div class="calc-label">Pipedrive CRM</div>
+          <div class="calc-hint">Current monthly invoice</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="sw_pipedrive" value="3430" oninput="calcSoftware()">
+            <span class="calc-suffix">/mo</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">SimPro (or equivalent job mgmt)</div>
+          <div class="calc-hint">Estimated monthly if signed</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="sw_simpro" value="2000" oninput="calcSoftware()">
+            <span class="calc-suffix">/mo</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">HRM Platform (e.g. Employment Hero)</div>
+          <div class="calc-hint">Estimated monthly if signed</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="sw_hrm" value="2400" oninput="calcSoftware()">
+            <span class="calc-suffix">/mo</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Any other ops tools</div>
+          <div class="calc-hint">Reporting, scheduling, etc.</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="sw_other" value="0" oninput="calcSoftware()">
+            <span class="calc-suffix">/mo</span>
+          </div>
+        </div>
+      </div>
+      <div class="calc-result amber" style="margin-top:18px;">
+        <div>
+          <div class="calc-result-label">Total monthly software spend</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Solar Suite replaces or eliminates all of this</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="calc-result-val" id="sw_total">$7,830</div>
+          <div class="calc-result-sub" id="sw_annual">$93,960 per year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: QUOTE CHECKS -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 02 · Quote Check Process</div>
+    <div class="sec-h">Time spent <em>checking quotes</em></div>
+    <div class="sec-p">Currently every signed quote is manually reviewed — photos cross-referenced against the quote, equipment compatibility checked, annotations verified. Solar Suite automates the pre-checks so the reviewer only handles exceptions.</div>
+  </div>
+
+  <div class="calc-card">
+    <div class="calc-intro">
+      <div class="calc-intro-title">Quote review time — current process</div>
+      <div class="calc-intro-sub">How long does a full manual review take per quote today? What does the reviewer cost per hour?</div>
+    </div>
+    <div class="calc-body">
+      <div class="calc-grid">
+        <div class="calc-group">
+          <div class="calc-label">Closes per week (quotes to review)</div>
+          <div class="calc-hint">Average confirmed deals weekly</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="qc_closes" value="25" oninput="calcQuotes()" style="padding-left:14px;">
+            <span class="calc-suffix">/ wk</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Minutes per quote review (current)</div>
+          <div class="calc-hint">Full manual check — photos, equipment, annotations</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="qc_mins_before" value="18" oninput="calcQuotes()" style="padding-left:14px;">
+            <span class="calc-suffix">min</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Minutes per quote review (after Solar Suite)</div>
+          <div class="calc-hint">Photos tagged, equipment locked, maths verified automatically</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="qc_mins_after" value="5" oninput="calcQuotes()" style="padding-left:14px;">
+            <span class="calc-suffix">min</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Reviewer hourly rate</div>
+          <div class="calc-hint">Fully loaded cost</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="qc_rate" value="35" oninput="calcQuotes()">
+            <span class="calc-suffix">/hr</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-breakdown" style="margin-top:18px;">
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="qc_hrs_before">7.5 hrs</div>
+          <div class="calc-bk-lbl">Review time per week — now</div>
+        </div>
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="qc_hrs_after">2.1 hrs</div>
+          <div class="calc-bk-lbl">Review time per week — after</div>
+        </div>
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="qc_hrs_saved">5.4 hrs</div>
+          <div class="calc-bk-lbl">Hours freed per week</div>
+        </div>
+      </div>
+
+      <div class="calc-result" style="margin-top:12px;">
+        <div>
+          <div class="calc-result-label">Quote review cost saved</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Reviewer's time redirected to higher-value work</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="calc-result-val" id="qc_saving">$189/wk</div>
+          <div class="calc-result-sub" id="qc_saving_yr">$9,828 per year</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;">What Solar Suite pre-checks automatically before a quote reaches review</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;">
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Equipment compatibility — inverter and battery pairing locked at selection</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Photo completeness — all required photos must be submitted before confirming</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Photo tagging — roof, inverter, switchboard, meter, battery wall all labelled</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>System maths — panel count, system size, and STC calculation cross-checked</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Site notes — roof pitch, orientation, shading pre-populated from rep's on-site input</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Finance figures — repayment calculations verified against selected Brighte product</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: SETTER COORDINATION -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 03 · Setter Coordination Time</div>
+    <div class="sec-h">Admin that <em>doesn't need to exist</em></div>
+    <div class="sec-p">A significant portion of each setter's day is spent on coordination work — manually assigning reps, messaging about schedules, resolving conflicts, chasing confirmations. Solar Suite handles all of this automatically.</div>
+  </div>
+
+  <div class="calc-card">
+    <div class="calc-intro">
+      <div class="calc-intro-title">Setter team — coordination overhead</div>
+      <div class="calc-intro-sub">How many setters, how much of their time goes to admin rather than calls?</div>
+    </div>
+    <div class="calc-body">
+      <div class="calc-grid">
+        <div class="calc-group">
+          <div class="calc-label">Number of setters</div>
+          <div class="calc-hint">Philippines team total</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="st_count" value="10" oninput="calcSetters()" style="padding-left:14px;">
+            <span class="calc-suffix">people</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Hours per setter per day on admin</div>
+          <div class="calc-hint">Scheduling, assigning reps, conflict chasing, WhatsApp</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="st_admin_hrs" value="2.5" oninput="calcSetters()" style="padding-left:14px;" step="0.5">
+            <span class="calc-suffix">hrs/day</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Setter hourly rate (AUD equivalent)</div>
+          <div class="calc-hint">Fully loaded cost</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="st_rate" value="12" oninput="calcSetters()">
+            <span class="calc-suffix">/hr</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Hours admin after Solar Suite</div>
+          <div class="calc-hint">Dispatch auto-assigns. Setters just book.</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="st_admin_after" value="0.3" oninput="calcSetters()" style="padding-left:14px;" step="0.1">
+            <span class="calc-suffix">hrs/day</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-breakdown" style="margin-top:18px;">
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="st_hrs_before">125 hrs</div>
+          <div class="calc-bk-lbl">Admin hours/week — now</div>
+        </div>
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="st_hrs_after">15 hrs</div>
+          <div class="calc-bk-lbl">Admin hours/week — after</div>
+        </div>
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="st_hrs_saved">110 hrs</div>
+          <div class="calc-bk-lbl">Hours back on the phones</div>
+        </div>
+      </div>
+
+      <div class="calc-result" style="margin-top:12px;">
+        <div>
+          <div class="calc-result-label">Setter coordination cost saved per week</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Time goes back to making calls — more appointments booked with the same headcount</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="calc-result-val" id="st_saving">$1,320/wk</div>
+          <div class="calc-result-sub" id="st_saving_yr">$68,640 per year</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;">What Solar Suite does automatically that setters currently do manually</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;">
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Assigns every appointment to the right rep — suburb clustering, home proximity</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Flags scheduling conflicts instantly at the point of booking</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Pushes schedule to reps automatically — no WhatsApp, no calls</div>
+          <div style="font-size:11px;color:var(--text2);display:flex;gap:7px;"><span style="color:var(--green);font-weight:700;">✓</span>Resolves time clashes before they become the rep's problem</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: HR TIME -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 04 · HR Manual Processes</div>
+    <div class="sec-h">HR time that <em>could be automated</em></div>
+    <div class="sec-p">With 60+ employees managed manually, HR is spending significant time on admin that an HRM module handles in seconds — leave requests, onboarding, record keeping, rosters.</div>
+  </div>
+
+  <div class="calc-card">
+    <div class="calc-intro">
+      <div class="calc-intro-title">HR team — manual process overhead</div>
+      <div class="calc-intro-sub">How much HR time goes to tasks that software would handle automatically?</div>
+    </div>
+    <div class="calc-body">
+      <div class="calc-grid">
+        <div class="calc-group">
+          <div class="calc-label">Total employees</div>
+          <div class="calc-hint">Current headcount</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="hr_headcount" value="62" oninput="calcHR()" style="padding-left:14px;">
+            <span class="calc-suffix">people</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">HR hours per week on manual admin</div>
+          <div class="calc-hint">Leave requests, onboarding, records, rosters</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="hr_hours" value="18" oninput="calcHR()" style="padding-left:14px;">
+            <span class="calc-suffix">hrs/wk</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">HR hourly rate</div>
+          <div class="calc-hint">Fully loaded cost</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="hr_rate" value="40" oninput="calcHR()">
+            <span class="calc-suffix">/hr</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">HR hours after Solar Suite HRM</div>
+          <div class="calc-hint">Exceptions and approvals only</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="hr_hours_after" value="4" oninput="calcHR()" style="padding-left:14px;">
+            <span class="calc-suffix">hrs/wk</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-breakdown" style="margin-top:18px;">
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="hr_cost_before">$720/wk</div>
+          <div class="calc-bk-lbl">HR admin cost — now</div>
+        </div>
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="hr_cost_after">$160/wk</div>
+          <div class="calc-bk-lbl">HR admin cost — after</div>
+        </div>
+        <div class="calc-bk-item">
+          <div class="calc-bk-val" id="hr_hrs_saved">14 hrs/wk</div>
+          <div class="calc-bk-lbl">Hours freed per week</div>
+        </div>
+      </div>
+
+      <div class="calc-result" style="margin-top:12px;">
+        <div>
+          <div class="calc-result-label">HR process cost saved per week</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">HR time redirected to strategic work — hiring, culture, retention</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="calc-result-val" id="hr_saving">$560/wk</div>
+          <div class="calc-result-sub" id="hr_saving_yr">$29,120 per year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: SEAT SCALING -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 05 · Headcount Growth</div>
+    <div class="sec-h">What happens when <em>Best Solar grows</em></div>
+    <div class="sec-p">Every person added to Pipedrive or Employment Hero adds another seat charge. Solar Suite's cost structure doesn't work that way — the platform handles more people without a per-head invoice.</div>
+  </div>
+
+  <div class="scale-wrap">
+    <div style="font-size:13px;color:var(--text2);line-height:1.7;max-width:640px;">
+      Best Solar is hiring. As the commercial division launches and the team grows, here's what the seat-based tools cost versus a platform that doesn't charge per head.
+    </div>
+
+    <div class="scale-grid">
+      <div class="scale-col">
+        <div class="scale-col-head">Headcount</div>
+        <div class="scale-row"><div class="scale-row-lbl">Today</div><div class="scale-row-val">62 people</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">+10 reps hired</div><div class="scale-row-val">72 people</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">+20 reps hired</div><div class="scale-row-val">82 people</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">Commercial launch</div><div class="scale-row-val">100 people</div></div>
+      </div>
+      <div class="scale-col">
+        <div class="scale-col-head">Pipedrive monthly</div>
+        <div class="scale-row"><div class="scale-row-lbl">62 seats × $49</div><div class="scale-row-val red">$3,038</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">72 seats × $49</div><div class="scale-row-val red">$3,528</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">82 seats × $49</div><div class="scale-row-val red">$4,018</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">100 seats × $49</div><div class="scale-row-val red">$4,900</div></div>
+      </div>
+      <div class="scale-col">
+        <div class="scale-col-head">Employment Hero monthly</div>
+        <div class="scale-row"><div class="scale-row-lbl">62 staff × $40</div><div class="scale-row-val red">$2,480</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">72 staff × $40</div><div class="scale-row-val red">$2,880</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">82 staff × $40</div><div class="scale-row-val red">$3,280</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">100 staff × $40</div><div class="scale-row-val red">$4,000</div></div>
+      </div>
+      <div class="scale-col">
+        <div class="scale-col-head">Solar Suite — per head cost</div>
+        <div class="scale-row"><div class="scale-row-lbl">Unlimited users</div><div class="scale-row-val flat">$0 extra</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">+10 reps added</div><div class="scale-row-val flat">$0 extra</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">+20 reps added</div><div class="scale-row-val flat">$0 extra</div></div>
+        <div class="scale-row"><div class="scale-row-lbl">Commercial team added</div><div class="scale-row-val flat">$0 extra</div></div>
+      </div>
+    </div>
+
+    <div class="scale-note">
+      <strong style="color:var(--green);">By the time Best Solar reaches 100 people</strong> — Pipedrive and Employment Hero together cost $8,900/month. Every person added after that costs another $89/month in combined seat fees. Solar Suite adds no seat cost. The gap between the two approaches widens every time someone is hired.
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: DATA PROTECTION -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 06 · Data Ownership & Protection</div>
+    <div class="sec-h">Best Solar's data — <em>owned, protected,<br>and accessible always</em></div>
+    <div class="sec-p">Solar Suite is built and maintained internally. All customer, sales, and employee data belongs entirely to Best Solar — not to any third-party platform. Here is exactly how it is protected.</div>
+  </div>
+
+  <div style="margin-bottom:18px;padding:18px 22px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);">
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;">How data flows — and who controls what</div>
+    <div class="flow-row">
+      <div class="flow-node highlight">
+        <div class="flow-node-title">Best Solar</div>
+        <div class="flow-node-sub">Owns all data</div>
+      </div>
+      <div class="flow-arr green">→</div>
+      <div class="flow-node">
+        <div class="flow-node-title">Solar Suite</div>
+        <div class="flow-node-sub">Reads & writes data</div>
+      </div>
+      <div class="flow-arr green">→</div>
+      <div class="flow-node blue">
+        <div class="flow-node-title">AWS Sydney</div>
+        <div class="flow-node-sub">Stores data · AU only</div>
+      </div>
+      <div class="flow-arr" style="color:var(--amber);">↕</div>
+      <div class="flow-node highlight">
+        <div class="flow-node-title">Best Solar</div>
+        <div class="flow-node-sub">Direct AWS access via DPA</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:12px;line-height:1.65;">
+      Best Solar is named as a <strong style="color:var(--text);">protected third-party beneficiary</strong> in the AWS Data Processing Agreement. This means Best Solar can enforce data protection rights <strong style="color:var(--text);">directly with Amazon</strong> — without going through anyone else. If the internal arrangement ever ends, Best Solar's access to its own data is completely independent.
+    </div>
+  </div>
+
+  <div class="dpa-grid">
+    <div class="dpa-card">
+      <div class="dpa-head">
+        <div class="dpa-ico blue">🇦🇺</div>
+        <div>
+          <div class="dpa-title">Australian Data Residency</div>
+          <div class="dpa-body">All data stored on <strong>AWS Asia Pacific (Sydney) — ap-southeast-2</strong>. Contractually guaranteed to never leave Australian jurisdiction. This is verifiable — AWS publishes region-specific storage confirmations. Governed by the <strong>Australian Privacy Act 1988</strong> and the Notifiable Data Breaches scheme.</div>
+        </div>
+      </div>
+    </div>
+    <div class="dpa-card">
+      <div class="dpa-head">
+        <div class="dpa-ico green">📋</div>
+        <div>
+          <div class="dpa-title">Data Processing Agreement (DPA)</div>
+          <div class="dpa-body">A formal DPA is signed between the platform operator and AWS. Best Solar is named as a <strong>third-party beneficiary</strong> with direct enforcement rights. If anything ever goes wrong — Best Solar doesn't need to go through anyone to assert its rights. It goes straight to Amazon.</div>
+        </div>
+      </div>
+    </div>
+    <div class="dpa-card">
+      <div class="dpa-head">
+        <div class="dpa-ico amber">🔒</div>
+        <div>
+          <div class="dpa-title">Encryption — At Rest and In Transit</div>
+          <div class="dpa-body">All data encrypted using <strong>AES-256 at rest</strong> on AWS infrastructure. All data transmitted over <strong>TLS 1.3</strong> — the same standard used by banks. Even if a storage layer was somehow accessed, the data is unreadable without the encryption keys.</div>
+        </div>
+      </div>
+    </div>
+    <div class="dpa-card">
+      <div class="dpa-head">
+        <div class="dpa-ico red">⚠️</div>
+        <div>
+          <div class="dpa-title">Breach Notification — 72 Hours</div>
+          <div class="dpa-body">Under the <strong>Privacy Act 1988 (Cth) — Notifiable Data Breaches scheme</strong>, any eligible data breach must be reported to Best Solar and the OAIC within 72 hours. AWS is contractually liable for breaches caused by their infrastructure failure. This is legally binding — not discretionary.</div>
+        </div>
+      </div>
+    </div>
+    <div class="dpa-card">
+      <div class="dpa-head">
+        <div class="dpa-ico dark">📦</div>
+        <div>
+          <div class="dpa-title">Full Data Export — Any Time</div>
+          <div class="dpa-body">Best Solar can request a <strong>complete export of all its data</strong> at any time — in standard formats (CSV, JSON). Delivered within 30 days. This right is written into the agreement and cannot be waived. Best Solar's data is never held hostage by any tool or arrangement.</div>
+        </div>
+      </div>
+    </div>
+    <div class="dpa-card">
+      <div class="dpa-head">
+        <div class="dpa-ico blue">⚖️</div>
+        <div>
+          <div class="dpa-title">AWS Liability & Compliance</div>
+          <div class="dpa-body">AWS is <strong>ISO 27001 certified, SOC 2 Type II audited</strong>, and compliant with the Australian ISM. AWS is contractually liable for data loss or breach caused by their infrastructure. Their published <strong>AWS Data Processing Addendum</strong> is a legally binding document — available publicly and verifiable at aws.amazon.com/compliance/data-privacy.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: TOTAL SAVINGS SUMMARY -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 07 · Live Summary</div>
+    <div class="sec-h">Everything together — <em>your numbers, live</em></div>
+    <div class="sec-p">Every figure below reflects exactly what you entered above. Change any number earlier on the page and this updates instantly.</div>
+  </div>
+
+  <table class="cmp-table">
+    <thead>
+      <tr>
+        <th>Saving category</th>
+        <th class="r">Hours saved / wk</th>
+        <th class="r">Per week</th>
+        <th class="r">Per year</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="td-name">Software subscriptions eliminated</div>
+          <div class="td-desc">Pipedrive, SimPro, HRM — invoices that stop arriving</div>
+        </td>
+        <td><div class="td-val" style="text-align:right;color:var(--text3);font-size:13px;">—</div></td>
+        <td><div class="td-val green" id="sum_sw_wk">—</div></td>
+        <td><div class="td-val green" id="sum_sw_yr">—</div></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="td-name">Quote review time saved</div>
+          <div class="td-desc">Pre-checks automated — reviewer handles exceptions only</div>
+        </td>
+        <td><div class="td-val green" id="sum_qc_hrs" style="text-align:right;">—</div></td>
+        <td><div class="td-val green" id="sum_qc_wk">—</div></td>
+        <td><div class="td-val green" id="sum_qc_yr">—</div></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="td-name">Setter coordination time saved</div>
+          <div class="td-desc">Dispatch automated — time returned to making calls</div>
+        </td>
+        <td><div class="td-val green" id="sum_st_hrs" style="text-align:right;">—</div></td>
+        <td><div class="td-val green" id="sum_st_wk">—</div></td>
+        <td><div class="td-val green" id="sum_st_yr">—</div></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="td-name">HR manual process time saved</div>
+          <div class="td-desc">Leave, onboarding, records automated</div>
+        </td>
+        <td><div class="td-val green" id="sum_hr_hrs" style="text-align:right;">—</div></td>
+        <td><div class="td-val green" id="sum_hr_wk">—</div></td>
+        <td><div class="td-val green" id="sum_hr_yr">—</div></td>
+      </tr>
+      <tr class="total-row">
+        <td>
+          <div class="td-name">Total identified savings</div>
+          <div class="td-desc">Based on numbers entered above · Updates live as you type</div>
+        </td>
+        <td><div class="td-val green" id="sum_total_hrs" style="text-align:right;font-size:18px;">—</div></td>
+        <td><div class="td-val green" id="sum_total_wk" style="font-size:22px;">—</div></td>
+        <td><div class="td-val green" id="sum_total_yr" style="font-size:22px;">—</div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EFFICIENCY SCORE -->
+  <div style="margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+    <div style="padding:16px 22px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text);">Operational Efficiency Score — Before vs After Solar Suite</div>
+    <div style="padding:22px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:center;">
+      <!-- Before score -->
+      <div style="text-align:center;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:10px;">Before Solar Suite</div>
+        <div style="position:relative;width:100px;height:100px;margin:0 auto 10px;">
+          <svg viewBox="0 0 100 100" style="transform:rotate(-90deg);width:100px;height:100px;">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--red)" stroke-width="8"
+              stroke-dasharray="251.2" id="score_before_arc" stroke-dashoffset="176" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--text);line-height:1;" id="score_before_num">30</div>
+            <div style="font-size:9px;color:var(--text3);">/ 100</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.5;" id="score_before_label">High admin overhead · Manual processes · Per-seat cost exposure</div>
+      </div>
+      <!-- Arrow -->
+      <div style="text-align:center;">
+        <div style="font-size:32px;color:var(--amber);margin-bottom:8px;">→</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;" id="score_delta_label">Score improves by <strong style="color:var(--green);">+0 points</strong></div>
+        <div style="margin-top:10px;padding:8px 12px;background:var(--green-lt);border:1px solid var(--green-bd);border-radius:8px;">
+          <div style="font-size:10px;font-weight:600;color:var(--green);" id="score_hrs_label">0 hrs/wk freed</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:2px;" id="score_money_label">$0/yr saved</div>
+        </div>
+      </div>
+      <!-- After score -->
+      <div style="text-align:center;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:10px;">After Solar Suite</div>
+        <div style="position:relative;width:100px;height:100px;margin:0 auto 10px;">
+          <svg viewBox="0 0 100 100" style="transform:rotate(-90deg);width:100px;height:100px;">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--green)" stroke-width="8"
+              stroke-dasharray="251.2" id="score_after_arc" stroke-dashoffset="50" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--text);line-height:1;" id="score_after_num">80</div>
+            <div style="font-size:9px;color:var(--text3);">/ 100</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.5;" id="score_after_label">Automated workflows · Flat software cost · Time on revenue work</div>
+      </div>
+    </div>
+    <div style="padding:12px 22px;background:var(--bg2);border-top:1px solid var(--border);font-size:11px;color:var(--text3);line-height:1.6;">
+      Score based on: software cost per employee, admin hours as % of total team hours, manual process count, and per-seat cost exposure as headcount grows.
+    </div>
+  </div>
+
+  <!-- WHAT THE FREED TIME UNLOCKS -->
+  <div style="margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;">
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:12px;">What happens when this time is freed</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+        <div style="font-size:17px;margin-bottom:6px;">📞</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;">Setters make more calls</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;">Hours freed from admin go back to dialling. More calls means more qualified appointments booked with the same headcount — no extra salary cost.</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+        <div style="font-size:17px;margin-bottom:6px;">✅</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;">Quote reviewer focuses on quality</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;">Instead of re-entering data and checking basics, the reviewer spends their time on actual roof design quality — catching the errors that matter, not the ones the system already caught.</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+        <div style="font-size:17px;margin-bottom:6px;">👥</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;">HR focuses on people, not paperwork</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;">With 14 hours a week freed from admin, HR can focus on hiring quality, reducing rep turnover, and building the culture that retains top performers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC TOOL LEAD VALUE -->
+  <div style="margin-top:14px;background:var(--amber-lt);border:1px solid var(--amber-bd);border-radius:var(--r);padding:20px 22px;">
+    <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px;">🌐 &nbsp;Not yet included — Public Lead Generation Tool</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px;">
+      The public customer tool does something no purchased lead can do — the customer qualifies <em>themselves</em> before anyone picks up the phone. They enter their roof type, bill size, usage profile, home details, and get a personalised savings estimate. By the time a setter calls, the customer already knows their number, already trusts the brand, and has already self-selected as interested.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div style="background:rgba(255,255,255,.7);border:1px solid var(--amber-bd);border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:3px;">Setter call time per lead</div>
+        <div style="font-size:11px;color:var(--text2);">Cold purchased lead — setter spends 8–12 minutes qualifying roof, bill, ownership, interest. Public tool lead — all of this is already captured. Setter call is confirmation, not qualification.</div>
+      </div>
+      <div style="background:rgba(255,255,255,.7);border:1px solid var(--amber-bd);border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:3px;">Lead cost — purchased vs owned</div>
+        <div style="font-size:11px;color:var(--text2);">Solar Choice and Solar Quotes charge $48–62 per shared lead. Public tool leads cost nothing per lead beyond the initial build. Every lead generated is pure margin.</div>
+      </div>
+      <div style="background:rgba(255,255,255,.7);border:1px solid var(--amber-bd);border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:3px;">Data captured before first contact</div>
+        <div style="font-size:11px;color:var(--text2);">Roof type, bill amount, home size, usage profile, location. Rep walks in knowing more about the customer than they'd learn in the first 10 minutes of an appointment from a cold lead.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;padding:14px 18px;background:var(--blue-lt);border:1px solid var(--blue-bd);border-radius:var(--r);">
+    <div style="font-size:11px;color:var(--blue);font-weight:600;margin-bottom:3px;">Also not included — seat scaling as Best Solar grows</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.65;">Every new hire adds <strong style="color:var(--text);">$89/month</strong> in combined Pipedrive + Employment Hero seat fees. Solar Suite adds nothing. That gap compounds with every hire — modelled in detail in the growth section below.</div>
+  </div>
+</section>
+
+<!-- SECTION 8: GROWTH CALCULATOR -->
+<section class="section rv">
+  <div class="sec-hd">
+    <div class="sec-meta">Section 08 · Growth Calculator</div>
+    <div class="sec-h">As Best Solar scales — <em>what the savings look like</em></div>
+    <div class="sec-p">Best Solar is growing — more reps, commercial launch, more setters, more installers. Model the future team below and see exactly how Solar Suite savings compound as headcount grows. Every input updates everything in real time.</div>
+  </div>
+
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden;">
+
+    <!-- INPUT GRID -->
+    <div style="padding:22px 26px;background:var(--bg2);border-bottom:1px solid var(--border);">
+      <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:16px;">Build your future team — adjust any number</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 20px;">
+
+        <div class="calc-group">
+          <div class="calc-label">Residential sales reps</div>
+          <div class="calc-hint">Total including new hires</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_reps" value="12" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">reps</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Avg closes per rep / week</div>
+          <div class="calc-hint">Residential</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_closes_rep" value="2" oninput="calcFuture()" style="padding-left:14px;" step="0.5">
+            <span class="calc-suffix">closes</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Avg kW per residential close</div>
+          <div class="calc-hint">System size</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_kw_res" value="24" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">kW</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Revenue per kW (sell price)</div>
+          <div class="calc-hint">Average across all systems</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="fu_rev_kw" value="1200" oninput="calcFuture()">
+            <span class="calc-suffix">/kW</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Commercial reps</div>
+          <div class="calc-hint">New commercial division</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_comm_reps" value="3" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">reps</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Commercial closes / rep / week</div>
+          <div class="calc-hint">Longer sales cycle</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_closes_comm" value="1" oninput="calcFuture()" style="padding-left:14px;" step="0.5">
+            <span class="calc-suffix">closes</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Avg kW per commercial close</div>
+          <div class="calc-hint">Larger systems</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_kw_comm" value="80" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">kW</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">App setters total</div>
+          <div class="calc-hint">Including new hires</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_setters" value="14" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">setters</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">In-house installers</div>
+          <div class="calc-hint">Full time install team</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_installers" value="8" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">people</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Admin & management</div>
+          <div class="calc-hint">Office, HR, ops</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_admin" value="10" oninput="calcFuture()" style="padding-left:14px;">
+            <span class="calc-suffix">people</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Setter admin hrs / day (future)</div>
+          <div class="calc-hint">After Solar Suite dispatch</div>
+          <div class="calc-input-wrap">
+            <input type="number" id="fu_setter_admin" value="0.3" oninput="calcFuture()" style="padding-left:14px;" step="0.1">
+            <span class="calc-suffix">hrs/day</span>
+          </div>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label">Setter hourly rate (AUD equiv)</div>
+          <div class="calc-hint">Fully loaded</div>
+          <div class="calc-input-wrap">
+            <span class="calc-prefix">$</span>
+            <input type="number" id="fu_setter_rate" value="12" oninput="calcFuture()">
+            <span class="calc-suffix">/hr</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUT GRID -->
+    <div style="padding:22px 26px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:16px;">Projected picture — updates as you type</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Total Headcount</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);line-height:1;" id="fu_headcount_total">47</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:3px;" id="fu_headcount_split">12 reps · 3 comm · 14 setters · 8 installers · 10 admin</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Total kW / Week</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--amber);line-height:1;" id="fu_total_kw">528</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:3px;" id="fu_kw_split">Residential 288kW · Commercial 240kW</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Weekly Revenue</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--green);line-height:1;" id="fu_revenue">$633,600</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:3px;">At entered $/kW average</div>
+        </div>
+      </div>
+
+      <!-- SEAT COST COMPARISON AT SCALE -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1px solid var(--border);">
+          <div style="padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);">Tool</div>
+          <div style="padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:right;">Cost today</div>
+          <div style="padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:right;">At projected team</div>
+          <div style="padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:right;">Increase</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1px solid var(--border);">
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--text);">Pipedrive</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--red);text-align:right;" id="fu_pd_now">$3,430/mo</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--red);text-align:right;" id="fu_pd_future">$4,606/mo</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--red);text-align:right;" id="fu_pd_increase">+$1,176/mo</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1px solid var(--border);">
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--text);">Employment Hero</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--red);text-align:right;" id="fu_eh_now">$2,480/mo</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--red);text-align:right;" id="fu_eh_future">$1,880/mo</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:600;color:var(--red);text-align:right;" id="fu_eh_increase">+$0/mo</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;">
+          <div style="padding:12px 14px;font-size:13px;font-weight:700;color:var(--text);">Solar Suite</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:700;color:var(--amber);text-align:right;">performance only</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:700;color:var(--amber);text-align:right;">performance only</div>
+          <div style="padding:12px 14px;font-size:13px;font-weight:700;color:var(--green);text-align:right;">$0 extra</div>
+        </div>
+      </div>
+
+      <!-- SETTER TIME AT SCALE -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:var(--red-lt);border:1px solid var(--red-bd);border-radius:10px;padding:16px;">
+          <div style="font-size:10px;font-weight:600;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Without Solar Suite — setter admin at scale</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--red);line-height:1;" id="fu_setter_hrs_without">175 hrs/wk</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="fu_setter_cost_without">$2,100/wk in coordination overhead</div>
+        </div>
+        <div style="background:var(--green-lt);border:1px solid var(--green-bd);border-radius:10px;padding:16px;">
+          <div style="font-size:10px;font-weight:600;color:var(--green);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">With Solar Suite — setter admin at scale</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--green);line-height:1;" id="fu_setter_hrs_with">21 hrs/wk</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="fu_setter_cost_with">$252/wk — rest goes back to the phones</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOTAL SAVINGS CALLOUT -->
+<section class="section rv">
+  <div style="background:var(--text);border-radius:18px;padding:40px;text-align:center;">
+    <div style="font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:12px;">Complete picture — based on numbers you entered</div>
+    <div style="font-family:'DM Serif Display',serif;font-size:clamp(20px,2.5vw,28px);color:rgba(255,255,255,.7);line-height:1.4;margin-bottom:6px;">Total identified annual saving</div>
+    <div style="font-family:'DM Serif Display',serif;font-size:clamp(52px,7vw,80px);color:var(--amber-bd);line-height:1;letter-spacing:-2px;margin-bottom:8px;" id="final_total_yr">$201,548</div>
+    <div style="font-size:14px;color:rgba(255,255,255,.45);margin-bottom:28px;" id="final_total_wk">$3,876 per week</div>
+    <div style="display:flex;justify-content:center;gap:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;max-width:680px;margin:0 auto 24px;">
+      <div style="flex:1;padding:16px;text-align:center;border-right:1px solid rgba(255,255,255,.08);">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1;" id="final_hrs_wk">—</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">Hours freed / week</div>
+      </div>
+      <div style="flex:1;padding:16px;text-align:center;border-right:1px solid rgba(255,255,255,.08);">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1;" id="final_sw_saving">—</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">Software saved / year</div>
+      </div>
+      <div style="flex:1;padding:16px;text-align:center;border-right:1px solid rgba(255,255,255,.08);">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1;" id="final_time_saving">—</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">Time cost saved / year</div>
+      </div>
+      <div style="flex:1;padding:16px;text-align:center;">
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--amber-bd);line-height:1;" id="final_eff_score">—</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">Efficiency score after</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,.35);">Excludes public tool lead value · Excludes seat scaling savings as headcount grows · Excludes close rate improvements</div>
+  </div>
+</section>
+
+<!-- CLOSE — R&D IN THE FIELD -->
+<section class="section rv">
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:40px;">
+    <div style="max-width:680px;margin:0 auto;">
+      <div style="font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);margin-bottom:12px;">Why field presence matters</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:clamp(22px,3vw,32px);color:var(--text);line-height:1.3;letter-spacing:-.3px;margin-bottom:16px;">The platform improves because the person<br>building it <em style="color:var(--amber);">never stops using it.</em></div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px;">Running appointments two days a week isn't separate from the development work — it is the development work. Every objection that doesn't have a handling script yet, every photo that Justin still flags, every workflow step that creates friction in a real customer's lounge room — that goes directly into the next build sprint. No amount of stakeholder interviews or data analysis replaces the feedback loop of actually being in the field.</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:15px;margin-bottom:6px;">🔬</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Live R&D</div>
+          <div style="font-size:11px;color:var(--text2);line-height:1.6;">Every appointment is a user test. Pain points surface in real time, not six weeks later in a feedback survey.</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:15px;margin-bottom:6px;">📍</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Context no dashboard shows</div>
+          <div style="font-size:11px;color:var(--text2);line-height:1.6;">A customer's hesitation at a particular step, a rep's workaround for a missing feature — only visible in the room.</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:15px;margin-bottom:6px;">🤝</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Team trust</div>
+          <div style="font-size:11px;color:var(--text2);line-height:1.6;">Reps adopt a tool faster when the person who built it is still running appointments beside them every week.</div>
+        </div>
+      </div>
+
+      <div style="padding:18px 22px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--text2);line-height:1.75;">
+        The numbers in this document speak for themselves. The conversation I'd like to have is about what a fair arrangement looks like — one where my incentive stays aligned with Best Solar's performance, and where I stay close enough to the product to keep making it better.
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<footer>
+  <div class="ft-in">
+    <div class="logo">
+      <div class="logo-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      Solar Suite
+    </div>
+    <div class="ft-meta">Internal · Best Solar & Batteries · March 2025</div>
+  </div>
+</footer>
+
+<script>
+// ── UTILITIES ──
+const fmt  = v => '$' + Math.round(v).toLocaleString();
+const fmtD = v => Math.round(v).toLocaleString();
+const fmtH = v => v.toFixed(1) + ' hrs';
+
+function getVal(id, fallback=0){
+  const el = document.getElementById(id);
+  if(!el) return fallback;
+  const v = parseFloat(el.value);
+  return isNaN(v) ? fallback : v;
+}
+function setText(id, val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+
+// shared state so all calcs can feed summary
+let state = { swMonthly:0, qcSaveWk:0, qcHrsWk:0, stSaveWk:0, stHrsWk:0, hrSaveWk:0, hrHrsWk:0 };
+
+// ── SOFTWARE CALC ──
+function calcSoftware(){
+  const pd=getVal('sw_pipedrive',3430), sp=getVal('sw_simpro',2000),
+        hr=getVal('sw_hrm',2400),      ot=getVal('sw_other',0);
+  const total = pd+sp+hr+ot;
+  state.swMonthly = total;
+  setText('sw_total',  fmt(total)+'/mo');
+  setText('sw_annual', fmt(total*12)+' per year');
+  calcSummary();
+}
+
+// ── QUOTE CHECK CALC ──
+function calcQuotes(){
+  const closes=getVal('qc_closes',25), before=getVal('qc_mins_before',18),
+        after=getVal('qc_mins_after',5), rate=getVal('qc_rate',35);
+  const hrsBefore=(closes*before)/60, hrsAfter=(closes*after)/60;
+  const hrsSaved=hrsBefore-hrsAfter, saving=hrsSaved*rate;
+  state.qcSaveWk=saving; state.qcHrsWk=hrsSaved;
+  setText('qc_hrs_before', fmtH(hrsBefore));
+  setText('qc_hrs_after',  fmtH(hrsAfter));
+  setText('qc_hrs_saved',  fmtH(hrsSaved));
+  setText('qc_saving',    fmt(saving)+'/wk');
+  setText('qc_saving_yr', fmt(saving*52)+' per year');
+  calcSummary();
+}
+
+// ── SETTER CALC ──
+function calcSetters(){
+  const count=getVal('st_count',10), before=getVal('st_admin_hrs',2.5),
+        rate=getVal('st_rate',12),    after=getVal('st_admin_after',0.3);
+  const hrsBefore=count*before*5, hrsAfter=count*after*5;
+  const hrsSaved=hrsBefore-hrsAfter, saving=hrsSaved*rate;
+  state.stSaveWk=saving; state.stHrsWk=hrsSaved;
+  setText('st_hrs_before', fmtD(hrsBefore)+' hrs');
+  setText('st_hrs_after',  fmtD(hrsAfter)+' hrs');
+  setText('st_hrs_saved',  fmtD(hrsSaved)+' hrs');
+  setText('st_saving',    fmt(saving)+'/wk');
+  setText('st_saving_yr', fmt(saving*52)+' per year');
+  calcSummary();
+}
+
+// ── HR CALC ──
+function calcHR(){
+  const before=getVal('hr_hours',18), rate=getVal('hr_rate',40),
+        after=getVal('hr_hours_after',4);
+  const saved=before-after, saving=saved*rate;
+  state.hrSaveWk=saving; state.hrHrsWk=saved;
+  setText('hr_cost_before', fmt(before*rate)+'/wk');
+  setText('hr_cost_after',  fmt(after*rate)+'/wk');
+  setText('hr_hrs_saved',   saved.toFixed(0)+' hrs/wk');
+  setText('hr_saving',    fmt(saving)+'/wk');
+  setText('hr_saving_yr', fmt(saving*52)+' per year');
+  calcSummary();
+}
+
+// ── CENTRAL SUMMARY (feeds section 7 + final callout) ──
+function calcSummary(){
+  const swWk  = state.swMonthly / 4.33;
+  const swYr  = state.swMonthly * 12;
+  const qcWk  = state.qcSaveWk, qcYr  = qcWk  * 52;
+  const stWk  = state.stSaveWk, stYr  = stWk  * 52;
+  const hrWk  = state.hrSaveWk, hrYr  = hrWk  * 52;
+  const totalWk = swWk + qcWk + stWk + hrWk;
+  const totalYr = swYr + qcYr + stYr + hrYr;
+  const totalHrs= state.qcHrsWk + state.stHrsWk + state.hrHrsWk;
+
+  // Section 7 table
+  setText('sum_sw_wk',  fmt(swWk));    setText('sum_sw_yr',  fmt(swYr));
+  setText('sum_qc_hrs', fmtH(state.qcHrsWk));
+  setText('sum_qc_wk',  fmt(qcWk));   setText('sum_qc_yr',  fmt(qcYr));
+  setText('sum_st_hrs', fmtD(state.stHrsWk)+' hrs');
+  setText('sum_st_wk',  fmt(stWk));   setText('sum_st_yr',  fmt(stYr));
+  setText('sum_hr_hrs', state.hrHrsWk.toFixed(0)+' hrs');
+  setText('sum_hr_wk',  fmt(hrWk));   setText('sum_hr_yr',  fmt(hrYr));
+  setText('sum_total_hrs', fmtD(totalHrs)+' hrs');
+  setText('sum_total_wk', fmt(totalWk)+'/wk');
+  setText('sum_total_yr', fmt(totalYr)+'/yr');
+
+  // Final callout
+  setText('final_total_yr', fmt(totalYr));
+  setText('final_total_wk', fmt(totalWk)+' per week');
+  setText('final_hrs_wk',   fmtD(totalHrs)+' hrs');
+  setText('final_sw_saving',fmt(swYr));
+  setText('final_time_saving', fmt((qcYr+stYr+hrYr)));
+
+  // Efficiency score
+  calcEfficiency(totalHrs, totalYr);
+}
+
+// ── EFFICIENCY SCORE ──
+function calcEfficiency(totalHrs, totalYr){
+  // Score = weighted composite:
+  // 1. Software cost per employee (lower = better after)
+  // 2. Admin hours as % of total weekly team hours
+  // 3. Manual process count (fixed: 8 before, 2 after)
+  // 4. Per-seat cost exposure (Pipedrive + EH seats)
+
+  const headcount = getVal('st_count',10) + 62; // setters + rest of business
+  const swBefore  = state.swMonthly;
+  const swAfter   = 0; // Solar Suite has no per-seat charge
+
+  // Component 1: software $/employee/month (max 40pts)
+  const swPerEmpBefore = swBefore / Math.max(headcount, 1);
+  const swScoreBefore  = Math.max(0, 40 - (swPerEmpBefore / 2));
+  const swScoreAfter   = 40; // no seat cost
+
+  // Component 2: admin hour ratio (max 30pts)
+  const totalTeamHrsWk = headcount * 40;
+  const adminHrsBefore = totalHrs + 20; // add baseline manual
+  const adminHrsAfter  = Math.max(2, totalHrs * 0.15);
+  const adminRatioBefore = adminHrsBefore / totalTeamHrsWk;
+  const adminRatioAfter  = adminHrsAfter  / totalTeamHrsWk;
+  const adminScoreBefore = Math.max(0, 30 - (adminRatioBefore * 300));
+  const adminScoreAfter  = Math.max(10, 30 - (adminRatioAfter  * 300));
+
+  // Component 3: manual processes (max 20pts)
+  const procScoreBefore = 4;  // 8 manual processes = low score
+  const procScoreAfter  = 18; // 2 remaining = high score
+
+  // Component 4: seat exposure (max 10pts)
+  const seatScoreBefore = 2;
+  const seatScoreAfter  = 10;
+
+  const scoreBefore = Math.round(Math.min(100, swScoreBefore + adminScoreBefore + procScoreBefore + seatScoreBefore));
+  const scoreAfter  = Math.round(Math.min(100, swScoreAfter  + adminScoreAfter  + procScoreAfter  + seatScoreAfter));
+  const delta = scoreAfter - scoreBefore;
+
+  // Update score circles
+  setText('score_before_num', scoreBefore);
+  setText('score_after_num',  scoreAfter);
+  setText('final_eff_score',  scoreAfter+'/100');
+
+  // Arcs (circumference = 251.2, full = 0 offset, empty = 251.2)
+  const beforeOffset = 251.2 - (scoreBefore / 100 * 251.2);
+  const afterOffset  = 251.2 - (scoreAfter  / 100 * 251.2);
+  const arcB = document.getElementById('score_before_arc');
+  const arcA = document.getElementById('score_after_arc');
+  if(arcB) arcB.setAttribute('stroke-dashoffset', beforeOffset.toFixed(1));
+  if(arcA) arcA.setAttribute('stroke-dashoffset', afterOffset.toFixed(1));
+
+  setText('score_delta_label', `Score improves by +${delta} points`);
+  setText('score_hrs_label',   fmtD(totalHrs)+' hrs/wk freed');
+  setText('score_money_label', fmt(totalYr)+'/yr saved');
+}
+
+// ── FUTURE CALC ──
+function calcFuture(){
+  const reps      = getVal('fu_reps',12);
+  const closesRep = getVal('fu_closes_rep',2);
+  const kwRes     = getVal('fu_kw_res',24);
+  const revKw     = getVal('fu_rev_kw',1200);
+  const commReps  = getVal('fu_comm_reps',3);
+  const closesComm= getVal('fu_closes_comm',1);
+  const kwComm    = getVal('fu_kw_comm',80);
+  const setters   = getVal('fu_setters',14);
+  const installers= getVal('fu_installers',8);
+  const admin     = getVal('fu_admin',10);
+  const setterAdminAfter = getVal('fu_setter_admin',0.3);
+  const setterRate= getVal('fu_setter_rate',12);
+
+  const headcount = reps + commReps + setters + installers + admin;
+  const resKw  = reps * closesRep * kwRes;
+  const commKw = commReps * closesComm * kwComm;
+  const totalKw= resKw + commKw;
+  const revenue= totalKw * revKw;
+
+  // Current seat costs (62 employees)
+  const pdNow = 62 * 49, ehNow = 62 * 40;
+  // Future seat costs
+  const pdFuture = headcount * 49, ehFuture = headcount * 40;
+
+  // Setter time at scale
+  const setterAdminBefore = 2.5; // hrs/day assumed
+  const hrsWithout = setters * setterAdminBefore * 5;
+  const hrsWith    = setters * setterAdminAfter  * 5;
+  const costWithout= hrsWithout * setterRate;
+  const costWith   = hrsWith    * setterRate;
+
+  setText('fu_headcount_total', fmtD(headcount));
+  setText('fu_headcount_split', `${reps} reps · ${commReps} comm · ${setters} setters · ${installers} installers · ${admin} admin`);
+  setText('fu_total_kw', fmtD(totalKw)+' kW');
+  setText('fu_kw_split', `Residential ${fmtD(resKw)}kW · Commercial ${fmtD(commKw)}kW`);
+  setText('fu_revenue',  fmt(revenue));
+
+  setText('fu_pd_now',      fmt(pdNow)+'/mo');
+  setText('fu_pd_future',   fmt(pdFuture)+'/mo');
+  setText('fu_pd_increase', '+'+fmt(pdFuture-pdNow)+'/mo');
+  setText('fu_eh_now',      fmt(ehNow)+'/mo');
+  setText('fu_eh_future',   fmt(ehFuture)+'/mo');
+  const ehIncrease = ehFuture - ehNow;
+  setText('fu_eh_increase', (ehIncrease>0?'+':'')+fmt(ehIncrease)+'/mo');
+
+  setText('fu_setter_hrs_without', fmtD(hrsWithout)+' hrs/wk');
+  setText('fu_setter_cost_without', fmt(costWithout)+'/wk in coordination overhead');
+  setText('fu_setter_hrs_with', fmtD(hrsWith)+' hrs/wk');
+  setText('fu_setter_cost_with', fmt(costWith)+'/wk — rest goes back to the phones');
+}
+
+// ── INIT ──
+window.addEventListener('load', ()=>{
+  calcSoftware(); calcQuotes(); calcSetters(); calcHR(); calcFuture();
+});
+
+// ── SCROLL REVEAL ──
+const ro = new IntersectionObserver(es=>{
+  es.forEach((e,i)=>{ if(e.isIntersecting){setTimeout(()=>e.target.classList.add('vis'),i*50); ro.unobserve(e.target);} });
+},{threshold:.06,rootMargin:'0px 0px -20px 0px'});
+document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
+</script>
+
+</body>
+</html>
